@@ -1,0 +1,11 @@
+.gradle/
+.idea/
+local.properties
+app/build/
+build/
+.cxx/
+*.iml
+scripts/gradle-8.9/
+scripts/gradle-8.9-bin.zip
+app/src/main/assets/*.task
+*.apk
