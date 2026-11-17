@@ -18,10 +18,15 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Preparar SDK de Android
-        uses: android-actions/setup-android@v3
-      - name: Instalar Android SDK Platform 35
-        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      # ubuntu-latest ya trae Android SDK; evitamos setup-android@v3,
+      # que puede intentar instalar el paquete obsoleto "tools".
+      - name: Instalar componentes Android SDK
+        shell: bash
+        run: |
+          echo "ANDROID_HOME=${ANDROID_HOME}"
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager --install "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+          sdkmanager --list_installed
       - name: Instalar Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
         with:
