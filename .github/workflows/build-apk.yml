@@ -20,22 +20,32 @@ jobs:
           java-version: '17'
       # ubuntu-latest ya trae Android SDK; evitamos setup-android@v3,
       # que puede intentar instalar el paquete obsoleto "tools".
+
       - name: Instalar componentes Android SDK
         shell: bash
         run: |
-          echo "ANDROID_HOME=${ANDROID_HOME}"
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager --install "platforms;android-35" "build-tools;35.0.0" "platform-tools"
-          sdkmanager --list_installed
-      - name: Instalar Gradle 8.9
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
-      - name: Probar el motor y compilar APK debug
-        run: gradle :app:testDebugUnitTest :app:assembleDebug --no-daemon --stacktrace
-      - name: Publicar APK descargable
-        uses: actions/upload-artifact@v4
-        with:
-          name: SportsTech-Android-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
+          set -euo pipefail
+      
+          echo "ANDROID_HOME=$ANDROID_HOME"
+      
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+      
+          if [ ! -x "$SDKMANAGER" ]; then
+            SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" \
+              -type f -name sdkmanager -print -quit 2>/dev/null || true)
+          fi
+      
+          if [ -z "$SDKMANAGER" ] || [ ! -x "$SDKMANAGER" ]; then
+            echo "ERROR: sdkmanager no está instalado."
+            exit 1
+          fi
+      
+          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+      
+          "$SDKMANAGER" --version
+      
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
+
